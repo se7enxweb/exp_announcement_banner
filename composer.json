@@ -1,0 +1,45 @@
+{
+    "name": "se7enxweb/exp_announcement_banner",
+    "description": "Exponential Announcement Banner: site-wide notices published as content, scheduled, by severity (information, warning, critical), per siteaccess or subtree, with an optional link and visitor dismissal that comes back when the banner is edited. Cache-friendly (a small cached JSON list), accessible, no inline CSS.",
+    "type": "exponential-extension",
+    "version": "1.0.0",
+    "keywords": [
+        "Exponential",
+        "extension",
+        "announcement",
+        "banner",
+        "site notice",
+        "alert",
+        "scheduling",
+        "accessibility",
+        "view cache"
+    ],
+    "homepage": "https://github.com/se7enxweb/exp_announcement_banner",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/se7enxweb/exp_announcement_banner/issues",
+        "source": "https://github.com/se7enxweb/exp_announcement_banner",
+        "docs": "https://github.com/se7enxweb/exp_announcement_banner/tree/main/doc",
+        "security": "https://github.com/se7enxweb/exp_announcement_banner/blob/main/SECURITY.md"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
+    },
+    "suggest": {
+        "se7enxweb/exp_request_shield": "Gives the banner list endpoint a per-visitor budget and keeps the browser check off it (rules/exp-announcement-banner.rules)"
+    },
+    "extra": {
+        "exponential": { "status": "supported" },
+        "exponential-extension-name": "exp_announcement_banner",
+        "ezpublish-legacy-extension-name": "exp_announcement_banner"
+    }
+}

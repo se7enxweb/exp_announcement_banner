@@ -1,0 +1,19 @@
+# exp_announcement_banner: the banner list endpoint for request-shield (https://github.com/se7enxweb/exp_request_shield).
+#
+# Copy this file next to your main rule file (settings/request-shield/) and include it there, after
+# "include exponential.rules":
+#
+#     include     exp-announcement-banner.rules
+#
+# exp_announcement_banner/list is GET only and answers JSON to the region's script on every page view, so it never
+# gets the browser check (the script could not show it). The extension takes no POST anywhere, so it adds no allow
+# POST rule: the main rules keep refusing POST there (405). The answer is cached (Cache-Control: public, max-age),
+# so a generous per-visitor budget is enough to stop a client that loops on it.
+
+[EXP-AB-API]     api-path **/exp_announcement_banner/**                          # JSON for scripts: a check comes as JSON, never as a page
+expect GET  /en/exp_announcement_banner/list                            answered
+[EXP-AB-NOCHECK] challenge-exempt **/exp_announcement_banner/list                # no browser check for the region's script
+expect GET  /exp_announcement_banner/list                               answered
+[EXP-AB-BUDGET]  limit bannerlist 600/hour at **/exp_announcement_banner/list    # ten a minute per visitor on average, then 429
+expect GET  /exp_announcement_banner/list  times 40                     answered
+expect POST /exp_announcement_banner/list                               405 by EXP-POST   # the extension takes no POST
