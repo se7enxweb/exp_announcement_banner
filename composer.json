@@ -2,7 +2,7 @@
     "name": "se7enxweb/exp_announcement_banner",
     "description": "Exponential Announcement Banner: site-wide notices published as content, scheduled, by severity (information, warning, critical), per siteaccess or subtree, with an optional link and visitor dismissal that comes back when the banner is edited. Cache-friendly (a small cached JSON list), accessible, no inline CSS.",
     "type": "exponential-extension",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "keywords": [
         "Exponential",
         "extension",
