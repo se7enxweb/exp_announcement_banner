@@ -27,6 +27,13 @@ class expAnnouncementBannerInjector
     protected static $nodeId = 0;
 
     /**
+     * @var string|null the request $nodeId was remembered in. A persistent PHP worker (Velocity) serves many
+     * requests in one process; a request that never passes content/view (a module view, a search page) must not
+     * inherit the node of an earlier request, or subtree-targeted banners would follow the wrong page.
+     */
+    protected static $nodeRequest = null;
+
+    /**
      * content/view filter: remembers the node the request shows, for the region's page path. The template variable
      * module_result is not reliably there any more when the response/output filter runs, the content/view filter
      * always is (it runs before the view cache is read, so cached views count too). Returns the node id unchanged.
@@ -37,13 +44,30 @@ class expAnnouncementBannerInjector
     public static function rememberNode( $nodeId )
     {
         self::$nodeId = (int)$nodeId;
+        self::$nodeRequest = self::requestKey();
         return $nodeId;
     }
 
-    /** @return int the node remembered by rememberNode() */
+    /** @return int the node remembered by rememberNode() in this request, 0 when none */
     public static function currentNodeId()
     {
+        if ( self::$nodeRequest !== self::requestKey() )
+        {
+            self::$nodeId = 0;
+            self::$nodeRequest = null;
+        }
         return self::$nodeId;
+    }
+
+    /**
+     * The identity of the current request, its start time (see expAnnouncementBanner::requestKey()). Kept here too
+     * so this class works without the other one loaded.
+     *
+     * @return string
+     */
+    protected static function requestKey()
+    {
+        return isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (string)$_SERVER['REQUEST_TIME_FLOAT'] : '';
     }
 
     /**
@@ -65,7 +89,7 @@ class expAnnouncementBannerInjector
         {
             $tpl = eZTemplate::factory();
             $tpl->setVariable( 'exp_ab_injected', true );
-            $tpl->setVariable( 'exp_ab_node_id', self::$nodeId );
+            $tpl->setVariable( 'exp_ab_node_id', self::currentNodeId() );
             $region = (string)$tpl->fetch( 'design:exp_announcement_banner/region.tpl' );
         }
         catch ( Exception $e )
