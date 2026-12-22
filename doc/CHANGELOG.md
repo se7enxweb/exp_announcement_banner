@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Updated: the banner list and the node remembered for subtree targeting are kept for one request only, so a
+  persistent PHP worker (Velocity) no longer serves stale banners or targets the previous page's subtree.
+
 ## 1.0.0
 
 First release.
