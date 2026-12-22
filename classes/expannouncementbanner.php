@@ -37,8 +37,26 @@ class expAnnouncementBanner
     const ATTR_SITEACCESSES = 'siteaccesses';
     const ATTR_SUBTREES = 'target_subtrees';
 
-    /** @var array|null banners read in this request, per siteaccess */
+    /**
+     * @var array banners read in this request, per siteaccess. A persistent PHP worker (Velocity) serves many
+     * requests in one process, so the list is kept for one request only: requestKey() names the request it belongs
+     * to, and a new request starts from an empty list.
+     */
     protected static $loaded = array();
+
+    /** @var string|null the request $loaded belongs to, see requestKey() */
+    protected static $loadedRequest = null;
+
+    /**
+     * The identity of the current request: its start time, which the kernel and Velocity set per request. Kernel
+     * caches that must not outlive a request are keyed the same way.
+     *
+     * @return string
+     */
+    public static function requestKey()
+    {
+        return isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (string)$_SERVER['REQUEST_TIME_FLOAT'] : '';
+    }
 
     /**
      * A setting of exp_announcement_banner.ini, or $default when it is not set.
@@ -81,6 +99,12 @@ class expAnnouncementBanner
     public static function loadAll()
     {
         $siteAccess = self::currentSiteAccess();
+        $request = self::requestKey();
+        if ( self::$loadedRequest !== $request )
+        {
+            self::$loaded = array();
+            self::$loadedRequest = $request;
+        }
         if ( isset( self::$loaded[$siteAccess] ) )
             return self::$loaded[$siteAccess];
 

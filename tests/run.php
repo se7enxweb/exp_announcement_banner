@@ -134,5 +134,14 @@ check( 'no second region', $I::insert( $out, $region ) === $out );
 check( 'no body, untouched', $I::insert( '{"a":1}', $region ) === '{"a":1}' );
 check( 'empty region, untouched', $I::insert( $page, '' ) === $page );
 
+// the remembered node belongs to one request: a persistent worker must not carry it into the next one
+$_SERVER['REQUEST_TIME_FLOAT'] = 1000.25;
+$I::rememberNode( 42 );
+check( 'node remembered in its request', $I::currentNodeId() === 42 );
+$_SERVER['REQUEST_TIME_FLOAT'] = 1001.5;
+check( 'node forgotten in the next request', $I::currentNodeId() === 0 );
+$_SERVER['REQUEST_TIME_FLOAT'] = 1000.25;
+check( 'node not restored for an earlier request', $I::currentNodeId() === 0 );
+
 echo $fail ? "$fail of $n checks failed\nFAIL\n" : "$n checks\nPASS\n";
 exit( $fail ? 1 : 0 );
